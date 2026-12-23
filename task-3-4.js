@@ -1,25 +1,13 @@
 // Задание 1 через фетч
+const HACKER_BASE_URL = 'https://hacker-news.firebaseio.com/v0';
+
 class FetchClient {
-    constructor(baseUrl) {
-        this.baseUrl = baseUrl;
+    constructor() {
+        this._baseUrl = HACKER_BASE_URL;
     }
 
-    async get(endpoint) {
-        const response = await fetch(`${this.baseUrl}${endpoint}`);
-
-        if (!response.ok) {
-            throw new Error(`Ошибка Fetch: ${response.status}`);
-        }
-
-        return response.json();
-    }
-
-    async post(endpoint, data) {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
+    async getStories(endpoint) {
+        const response = await fetch(`${this._baseUrl}${endpoint}`);
 
         if (!response.ok) {
             throw new Error(`Ошибка Fetch: ${response.status}`);
@@ -28,9 +16,9 @@ class FetchClient {
         return response.json();
     }
 }
-const client = new FetchClient('https://hacker-news.firebaseio.com');
+const client = new FetchClient();
 (async () => {
-    console.log('Задание 1 через Fetch:', await client.get('/v0/topstories.json'));
+    console.log('Задание 1 через Fetch:', await client.getStories('/topstories.json'));
 })();
 
 // Задание 1, через XHR
@@ -38,14 +26,14 @@ const XMLHttpRequest = typeof window !== 'undefined'
     ? window.XMLHttpRequest
     : require('xmlhttprequest').XMLHttpRequest;
 class XhrClient {
-    constructor(baseUrl) {
-        this.baseUrl = baseUrl;
+    constructor() {
+        this._baseUrl = HACKER_BASE_URL;
     }
 
     _request(method, endpoint, body = null) {
         return new Promise((resolve, reject) => {
             const xhr = new XMLHttpRequest();
-            xhr.open(method, `${this.baseUrl}${endpoint}`);
+            xhr.open(method, `${this._baseUrl}${endpoint}`);
 
             if (body) {
                 xhr.setRequestHeader('Content-Type', 'application/json');
@@ -65,40 +53,31 @@ class XhrClient {
         });
     }
 
-    get(endpoint) {
+    getStories(endpoint) {
         return this._request('GET', endpoint);
     }
-
-    post(endpoint, body) {
-        return this._request('POST', endpoint, body);
-    }
 }
-const xhrClient = new XhrClient('https://hacker-news.firebaseio.com');
+const xhrClient = new XhrClient();
 (async () => {
-    console.log('Задание 1 через XHR:', await xhrClient.get('/v0/topstories.json'));
+    console.log('Задание 1 через XHR:', await xhrClient.getStories('/topstories.json'));
 })();
 
 // Задание 2
 
-class ApiController {
+class HackerNewsController {
     constructor(client) {
         this._client = client;
     }
 
-    get(endpoint) {
-        return this._client.get(endpoint);
-    }
-
-    post(endpoint, body) {
-        return this._client.post(endpoint, body);
+    getItems(endpoint) {
+        return this._client.getStories(endpoint);
     }
 }
 
-const BASE_URL = 'https://hacker-news.firebaseio.com';
 (async () => {
-    const fetchController = new ApiController(new FetchClient(BASE_URL));
-    console.log('Задание 2 через Fetch:', await fetchController.get('/v0/topstories.json'));
+    const fetchController = new HackerNewsController(new FetchClient());
+    console.log('Задание 2 через Fetch:', await fetchController.getItems('/topstories.json'));
 
-    const xhrController = new ApiController(new XhrClient(BASE_URL));
-    console.log('Задание 2 через XHR:', await xhrController.get('/v0/topstories.json'));
+    const xhrController = new HackerNewsController(new XhrClient());
+    console.log('Задание 2 через XHR:', await xhrController.getItems('/topstories.json'));
 })();
